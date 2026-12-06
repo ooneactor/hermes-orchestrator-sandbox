@@ -41,6 +41,7 @@ Tests use Python standard library and local loopback only.
 | GET /api/health | Server availability |
 | GET /api/version | Application name, version, and status |
 | GET /api/nodes | Individual synthetic nodes |
+| `GET /api/nodes/<id>` | Look up one synthetic node by ID |
 | GET /api/summary | Total, healthy, warning, and critical synthetic node counts |
 | GET / | Dashboard |
 | GET /static/app.js | Frontend logic |

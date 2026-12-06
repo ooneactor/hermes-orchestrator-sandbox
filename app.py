@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -59,6 +60,7 @@ def make_handler(nodes_file=None):
             self.send_body(status, body, "application/json; charset=utf-8")
 
         def do_GET(self):
+            node_match = re.fullmatch(r"/api/nodes/([a-z0-9-]+)", self.path)
             if self.path == "/api/health":
                 self.send_json(200, {"status": "ok"})
             elif self.path == "/api/version":
@@ -67,13 +69,20 @@ def make_handler(nodes_file=None):
                     "version": "1.1.0",
                     "status": "ok",
                 })
-            elif self.path in ("/api/nodes", "/api/summary"):
+            elif node_match or self.path in ("/api/nodes", "/api/summary"):
                 try:
                     nodes = load_nodes(path)
                 except (OSError, ValueError, UnicodeError):
                     self.send_json(500, {"error": "Node data unavailable"})
                     return
-                if self.path == "/api/nodes":
+                if node_match:
+                    node_id = node_match.group(1)
+                    for node in nodes:
+                        if node["id"] == node_id:
+                            self.send_json(200, {"node": node})
+                            return
+                    self.send_json(404, {"error": "Node not found"})
+                elif self.path == "/api/nodes":
                     self.send_json(200, {"nodes": nodes})
                 else:
                     summary = {"total": len(nodes), "healthy": 0, "warning": 0, "critical": 0}
