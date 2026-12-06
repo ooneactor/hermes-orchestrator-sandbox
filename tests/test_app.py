@@ -73,6 +73,48 @@ class DashboardTests(unittest.TestCase):
             ("node-04", "mock-node-04", "critical", 98, 94),
         ])
 
+    def test_node_lookup(self):
+        status, media, body = request(self.port, "/api/nodes/node-01")
+        self.assertEqual(status, 200)
+        self.assertEqual(media.split(";", 1)[0], "application/json")
+        self.assertEqual(json.loads(body), {"node": {
+            "id": "node-01",
+            "name": "mock-node-01",
+            "status": "healthy",
+            "cpu_percent": 12,
+            "memory_percent": 35,
+        }})
+
+    def test_node_lookup_unknown_id(self):
+        status, _, body = request(self.port, "/api/nodes/unknown-99")
+        self.assertEqual(status, 404)
+        self.assertEqual(json.loads(body), {"error": "Node not found"})
+
+    def test_node_lookup_invalid_path(self):
+        for path in (
+            "/api/nodes/../node-01",
+            "/api/nodes/%2e%2e/node-01",
+            "/api/nodes/node%2d01",
+            "/api/nodes/Node-01",
+            "/api/nodes/node_01",
+            "/api/nodes/",
+            "/api/nodes/node-01/",
+            "/api/nodes/node-01?extra=1",
+        ):
+            with self.subTest(path=path):
+                status, _, body = request(self.port, path)
+                self.assertEqual(status, 404)
+                self.assertEqual(json.loads(body), {"error": "Not found"})
+
+    def test_node_lookup_invalid_node_data(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nodes.json"
+            path.write_text("{broken json", encoding="utf-8")
+            with running_server(path) as port:
+                status, _, body = request(port, "/api/nodes/node-01")
+            self.assertEqual(status, 500)
+            self.assertEqual(json.loads(body), {"error": "Node data unavailable"})
+
     def test_static_index(self):
         status, media, body = request(self.port, "/")
         self.assertEqual(status, 200)
