@@ -40,6 +40,7 @@ Tests use Python standard library and local loopback only.
 | --- | --- |
 | GET /api/health | Server availability |
 | GET /api/nodes | Individual synthetic nodes |
+| GET /api/summary | Total, healthy, warning, and critical synthetic node counts |
 | GET / | Dashboard |
 | GET /static/app.js | Frontend logic |
 | GET /static/style.css | Frontend styles |
@@ -57,7 +58,5 @@ for production deployment.
 
 ## Reserved features
 
-Status aggregation, summary cards and the /api/summary endpoint
-are intentionally not implemented.
-
-These are reserved for the Hermes end-to-end integration test.
+Status aggregation, summary cards, and the `/api/summary` endpoint
+are available for the Hermes end-to-end integration test.
