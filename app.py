@@ -61,6 +61,12 @@ def make_handler(nodes_file=None):
         def do_GET(self):
             if self.path == "/api/health":
                 self.send_json(200, {"status": "ok"})
+            elif self.path == "/api/version":
+                self.send_json(200, {
+                    "name": "synthetic-monitoring-dashboard",
+                    "version": "1.1.0",
+                    "status": "ok",
+                })
             elif self.path in ("/api/nodes", "/api/summary"):
                 try:
                     nodes = load_nodes(path)

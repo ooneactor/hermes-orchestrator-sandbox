@@ -47,6 +47,16 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("application/json", media)
         self.assertEqual(json.loads(body), {"status": "ok"})
 
+    def test_version(self):
+        status, media, body = request(self.port, "/api/version")
+        self.assertEqual(status, 200)
+        self.assertEqual(media.split(";", 1)[0], "application/json")
+        self.assertEqual(json.loads(body), {
+            "name": "synthetic-monitoring-dashboard",
+            "version": "1.1.0",
+            "status": "ok",
+        })
+
     def test_nodes(self):
         status, _, body = request(self.port, "/api/nodes")
         self.assertEqual(status, 200)
