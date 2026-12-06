@@ -83,8 +83,41 @@ class DashboardTests(unittest.TestCase):
     def test_unknown_endpoint(self):
         self.assertEqual(request(self.port, "/api/unknown")[0], 404)
 
-    def test_no_summary_endpoint(self):
-        self.assertEqual(request(self.port, "/api/summary")[0], 404)
+    def test_summary(self):
+        status, media, body = request(self.port, "/api/summary")
+        self.assertEqual(status, 200)
+        self.assertEqual(media.split(";", 1)[0], "application/json")
+        summary = json.loads(body)
+        self.assertEqual(summary, {"total": 4, "healthy": 2, "warning": 1, "critical": 1})
+        for count in summary.values():
+            self.assertIs(type(count), int)
+
+    def test_summary_exact_path(self):
+        for path in ("/api/summary/", "/api/summary?extra=1"):
+            with self.subTest(path=path):
+                self.assertEqual(request(self.port, path)[0], 404)
+
+    def test_summary_invalid_node_data(self):
+        invalid_status = {
+            "id": "node-01", "name": "mock-node-01", "status": "invalid",
+            "cpu_percent": 12, "memory_percent": 35,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nodes.json"
+            with running_server(path) as port:
+                for content in (
+                    None,
+                    "{broken json",
+                    '{"nodes":[{"status":"healthy"}]}',
+                    json.dumps({"nodes": [invalid_status]}),
+                ):
+                    with self.subTest(content=content):
+                        if content is not None:
+                            path.write_text(content, encoding="utf-8")
+                        status, media, body = request(port, "/api/summary")
+                        self.assertEqual(status, 500)
+                        self.assertEqual(media.split(";", 1)[0], "application/json")
+                        self.assertEqual(json.loads(body), {"error": "Node data unavailable"})
 
     def test_path_traversal(self):
         for path in (

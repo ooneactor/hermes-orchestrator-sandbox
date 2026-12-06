@@ -17,6 +17,16 @@
 </div>
 <button id="refresh" type="button">Refresh</button>
 </header>
+<section class="summary" aria-labelledby="summary-heading">
+<h2 id="summary-heading">Node summary</h2>
+<dl class="summary-cards">
+<div><dt>Total</dt><dd id="summary-total">—</dd></div>
+<div><dt>Healthy</dt><dd id="summary-healthy" class="healthy">—</dd></div>
+<div><dt>Warning</dt><dd id="summary-warning" class="warning">—</dd></div>
+<div><dt>Critical</dt><dd id="summary-critical" class="critical">—</dd></div>
+</dl>
+<p id="summary-message" role="status" aria-live="polite">Loading summary...</p>
+</section>
 <section aria-labelledby="nodes-heading">
 <h2 id="nodes-heading">Infrastructure nodes</h2>
 <p id="message" role="status" aria-live="polite">Loading...</p>

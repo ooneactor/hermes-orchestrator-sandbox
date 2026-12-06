@@ -61,13 +61,19 @@ def make_handler(nodes_file=None):
         def do_GET(self):
             if self.path == "/api/health":
                 self.send_json(200, {"status": "ok"})
-            elif self.path == "/api/nodes":
+            elif self.path in ("/api/nodes", "/api/summary"):
                 try:
                     nodes = load_nodes(path)
                 except (OSError, ValueError, UnicodeError):
                     self.send_json(500, {"error": "Node data unavailable"})
                     return
-                self.send_json(200, {"nodes": nodes})
+                if self.path == "/api/nodes":
+                    self.send_json(200, {"nodes": nodes})
+                else:
+                    summary = {"total": len(nodes), "healthy": 0, "warning": 0, "critical": 0}
+                    for node in nodes:
+                        summary[node["status"]] += 1
+                    self.send_json(200, summary)
             elif self.path in STATIC:
                 filename, media = STATIC[self.path]
                 try:
